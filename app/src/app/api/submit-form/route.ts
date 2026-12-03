@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import nodemailer from 'nodemailer';
 import { client } from '@/sanity/client';
 import { FORM_QUERY, FORM_SETTINGS_QUERY } from '@/sanity/queries';
 import { imageSrc } from '@/sanity/image';
@@ -40,19 +41,47 @@ function splitEmails(value?: string | null) {
     .filter(Boolean);
 }
 
+type MailMessage = {
+  fromEmail: string;
+  fromName: string;
+  to: string[];
+  replyTo?: string;
+  subject: string;
+  html: string;
+  text: string;
+  attachments: { filename: string; content: Buffer }[];
+};
+
+/**
+ * Sends via any SMTP server. Port 465 means implicit TLS; other ports upgrade
+ * with STARTTLS when the server offers it. Auth is optional (a local relay).
+ */
+async function sendViaSmtp(
+  { host, port, user, pass }: { host: string; port: number; user?: string; pass?: string },
+  message: MailMessage,
+) {
+  await nodemailer
+    .createTransport({
+      host,
+      port,
+      secure: port === 465,
+      ...(user ? { auth: { user, pass } } : {}),
+    })
+    .sendMail({
+      from: { name: message.fromName, address: message.fromEmail },
+      to: message.to,
+      replyTo: message.replyTo,
+      subject: message.subject,
+      html: message.html,
+      text: message.text,
+      attachments: message.attachments,
+    });
+}
+
 /** Sends via Mailjet's HTTP API (v3.1). Throws on a non-2xx response. */
 async function sendViaMailjet(
   { apiKey, apiSecret }: { apiKey: string; apiSecret: string },
-  message: {
-    fromEmail: string;
-    fromName: string;
-    to: string[];
-    replyTo?: string;
-    subject: string;
-    html: string;
-    text: string;
-    attachments: { filename: string; content: Buffer }[];
-  },
+  message: MailMessage,
 ) {
   const auth = Buffer.from(`${apiKey}:${apiSecret}`).toString('base64');
 
@@ -171,16 +200,39 @@ export async function POST(request: Request) {
   const mailjetApiKey = process.env.MAILJET_API_KEY || settings?.mailjetApiKey;
   const mailjetApiSecret = process.env.MAILJET_API_SECRET || settings?.mailjetApiSecret;
   const adminEmail = process.env.CONTACT_ADMIN_EMAIL || settings?.adminEmail;
-  // Mailjet only accepts a sender it has validated; fall back to the recipient,
-  // which is the one address we know belongs to this account.
-  const fromEmail = process.env.MAILJET_FROM_EMAIL || settings?.fromEmail || adminEmail;
+  // Mailjet only accepts a sender it has validated (most SMTP servers likewise
+  // only the account's own address); fall back to the recipient, the one
+  // address we know belongs to this account.
+  const fromEmail =
+    process.env.SMTP_FROM_EMAIL ||
+    process.env.MAILJET_FROM_EMAIL ||
+    settings?.fromEmail ||
+    adminEmail;
   const fromName = settings?.fromName || 'Hart & Huis website';
 
   // Per-form recipients win over the shared admin address; both are valid.
   const recipients = splitEmails(form.mailRecipients);
   if (recipients.length === 0 && adminEmail) recipients.push(adminEmail);
 
-  if (recipients.length === 0 || !fromEmail || !mailjetApiKey || !mailjetApiSecret) {
+  // SMTP wins when a host is set (env or Studio); otherwise Mailjet.
+  const smtpHost = process.env.SMTP_HOST || settings?.smtpHost;
+  const send: ((message: MailMessage) => Promise<void>) | null = smtpHost
+    ? (message) =>
+        sendViaSmtp(
+          {
+            host: smtpHost,
+            port: Number(process.env.SMTP_PORT) || settings?.smtpPort || 587,
+            user: process.env.SMTP_USER || settings?.smtpUser || undefined,
+            pass: process.env.SMTP_PASSWORD || settings?.smtpPassword || undefined,
+          },
+          message,
+        )
+    : mailjetApiKey && mailjetApiSecret
+      ? (message) =>
+          sendViaMailjet({ apiKey: mailjetApiKey, apiSecret: mailjetApiSecret }, message)
+      : null;
+
+  if (recipients.length === 0 || !fromEmail || !send) {
     console.error('submit-form: missing mail settings (env or formGeneralSettings)');
     return fail(
       'Het formulier is nog niet ingesteld. Bel of mail ons in de tussentijd.',
@@ -212,10 +264,8 @@ export async function POST(request: Request) {
   });
   const replyTo = submitterEmail || answers.find(({ label }) => /mail/i.test(label))?.value;
 
-  const credentials = { apiKey: mailjetApiKey, apiSecret: mailjetApiSecret };
-
   try {
-    await sendViaMailjet(credentials, {
+    await send({
       fromEmail: fromEmail!,
       fromName,
       to: recipients,
@@ -234,7 +284,7 @@ export async function POST(request: Request) {
   // so a failure here is logged, not reported back as a failed submission.
   if (form.sendCopyToSubmitter && submitterEmail) {
     try {
-      await sendViaMailjet(credentials, {
+      await send({
         fromEmail: fromEmail!,
         fromName,
         to: [submitterEmail],

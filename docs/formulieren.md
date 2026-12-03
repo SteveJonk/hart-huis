@@ -93,9 +93,10 @@ blijven.
 
 ### Mail
 
-Versturen gaat via de HTTP-API van Mailjet (v3.1); er is geen SMTP/nodemailer
-meer. Instellen onder **Form settings**, of — beter voor de sleutels — in de
-omgeving van de app, die voorgaat:
+Versturen gaat via de HTTP-API van Mailjet (v3.1), of via een eigen
+SMTP-server zodra `SMTP_HOST` gezet is (die gaat dan voor). Mailjet instellen
+onder **Form settings**, of — beter voor de sleutels — in de omgeving van de
+app, die voorgaat:
 
 | Studio | Env | Nodig |
 | --- | --- | --- |
@@ -104,6 +105,15 @@ omgeving van de app, die voorgaat:
 | Mailjet API Key | `MAILJET_API_KEY` | ja |
 | Mailjet API Secret | `MAILJET_API_SECRET` | ja |
 | reCAPTCHA Secret Key | `RECAPTCHA_SECRET_KEY` | alleen als reCAPTCHA aan staat |
+
+SMTP gaat net zo: Studio als terugval, de omgeving gaat voor.
+
+| Studio | Env | Nodig |
+| --- | --- | --- |
+| SMTP Host | `SMTP_HOST` | ja — gezet = SMTP i.p.v. Mailjet |
+| SMTP Port | `SMTP_PORT` | standaard `587` (STARTTLS); `465` = TLS vanaf de start |
+| SMTP User / Password | `SMTP_USER` / `SMTP_PASSWORD` | als de server inloggen vraagt |
+| Sender address | `SMTP_FROM_EMAIL` | afzender; valt terug op `MAILJET_FROM_EMAIL`, Sender address, Admin Email |
 
 #### Opmaak van de mail
 
