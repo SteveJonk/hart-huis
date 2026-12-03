@@ -44,7 +44,9 @@ if (!secret) {
   fail('CRON_SECRET ontbreekt. Zet hem in de omgevingsvariabelen van de container.');
 }
 
-const base = process.env.CRON_TARGET_URL || 'http://127.0.0.1:3000';
+// Dezelfde PORT waar server.js op luistert: Coolify zet die (bijv. 80), en een
+// geplande taak draait via `docker exec`, dus erft hij die variabele.
+const base = process.env.CRON_TARGET_URL || `http://127.0.0.1:${process.env.PORT || 3000}`;
 const timeout = Number(process.env.CRON_TIMEOUT_MS) || DEFAULT_TIMEOUT_MS;
 
 const url = new URL(ROUTES[taak], base);
@@ -63,7 +65,9 @@ try {
 } catch (error) {
   // Een afgebroken verbinding of een time-out: de route draait mogelijk nog
   // door, maar deze run telt als mislukt.
-  fail(`[cron] ${taak} mislukt na ${Math.round((Date.now() - gestart) / 1000)}s: ${error.message}`);
+  // `fetch failed` zegt niets; de echte reden (ECONNREFUSED, ENOTFOUND…) zit in `cause`.
+  const reden = error.cause?.code || error.cause?.message;
+  fail(`[cron] ${taak} mislukt na ${Math.round((Date.now() - gestart) / 1000)}s: ${error.message}${reden ? ` (${reden})` : ''}`);
 }
 
 const tekst = await response.text();
