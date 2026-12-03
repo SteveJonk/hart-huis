@@ -82,6 +82,7 @@ export function Logs() {
           <option value="alle">Alle taken</option>
           <option value="funda-reviews">Funda-reviews</option>
           <option value="import-realworks">Realworks-objecten</option>
+          <option value="test-mail">Testmail</option>
         </select>
         <button type="button" style={styles.secondary} onClick={herlaad}>
           Vernieuwen

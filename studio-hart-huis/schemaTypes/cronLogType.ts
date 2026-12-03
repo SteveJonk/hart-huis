@@ -20,7 +20,7 @@ export const cronLogType = defineType({
       name: 'task',
       title: 'Taak',
       type: 'string',
-      options: {list: ['funda-reviews', 'import-realworks']},
+      options: {list: ['funda-reviews', 'import-realworks', 'test-mail']},
       readOnly: true,
     }),
     defineField({

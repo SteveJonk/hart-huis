@@ -1063,7 +1063,7 @@ export type CronLog = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  task?: "funda-reviews" | "import-realworks";
+  task?: "funda-reviews" | "import-realworks" | "test-mail";
   trigger?: "cron" | "studio" | "onbekend";
   ok?: boolean;
   dryRun?: boolean;

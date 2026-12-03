@@ -6385,6 +6385,10 @@
             {
               "type": "string",
               "value": "import-realworks"
+            },
+            {
+              "type": "string",
+              "value": "test-mail"
             }
           ]
         },

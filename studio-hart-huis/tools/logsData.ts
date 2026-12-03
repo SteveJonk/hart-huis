@@ -24,7 +24,7 @@ export const LOGS_QUERY = `*[_type == "cronLog"] | order(startedAt desc) [0...${
   error
 }`
 
-export type CronTask = 'funda-reviews' | 'import-realworks'
+export type CronTask = 'funda-reviews' | 'import-realworks' | 'test-mail'
 export type CronTrigger = 'cron' | 'studio' | 'onbekend'
 
 export type CronLog = {
@@ -45,6 +45,7 @@ export type TaskFilter = 'alle' | CronTask
 const TASK_LABELS: Record<CronTask, string> = {
   'funda-reviews': 'Funda-reviews',
   'import-realworks': 'Realworks-objecten',
+  'test-mail': 'Testmail',
 }
 
 export function taskLabel(task: CronTask): string {

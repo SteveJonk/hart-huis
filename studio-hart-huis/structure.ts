@@ -11,6 +11,7 @@ import {FundaReviews} from './tools/FundaReviewsTool'
 import {Logs} from './tools/LogsTool'
 import {MediaBeheer} from './tools/MediaTool'
 import {RealworksObjecten} from './tools/RealworksTool'
+import {TestMail} from './tools/TestMailTool'
 
 const SINGLETONS = ['navigation', 'footer', 'formGeneralSettings', 'objectSettings']
 // Geen documenttype in de gewone lijst: `cronLog` wordt alleen door de routes
@@ -94,6 +95,11 @@ export const structure: StructureResolver = (S) =>
                     .title('Realworks-objecten')
                     .id('realworks-objecten'),
                 ),
+              S.listItem()
+                .title('Testmail')
+                .id('test-mail')
+                .icon(EnvelopeIcon)
+                .child(S.component(TestMail).title('Testmail').id('test-mail')),
             ]),
         ),
       S.listItem()

@@ -115,6 +115,23 @@ SMTP gaat net zo: Studio als terugval, de omgeving gaat voor.
 | SMTP User / Password | `SMTP_USER` / `SMTP_PASSWORD` | als de server inloggen vraagt |
 | Sender address | `SMTP_FROM_EMAIL` | afzender; valt terug op `MAILJET_FROM_EMAIL`, Sender address, Admin Email |
 
+#### Testmail
+
+Onder **Tools → Testmail** in de studio staat een knop die `POST /api/test-mail`
+aanroept. Die verstuurt met precies dezelfde instellingen als de formulieren
+(`app/src/lib/send-mail.ts`) een testmail naar het admin-adres en toont daarna
+de methode (SMTP of Mailjet), de server (host:poort, TLS of STARTTLS,
+gebruiker, of de instelling uit env of Studio komt — nooit het wachtwoord),
+afzender, ontvanger en het antwoord van de server of de foutmelding. Elke
+poging komt ook in het **Logs**-paneel (taak "Testmail") en in de serverlog
+(`[test-mail] …`).
+
+De mail gaat altijd naar het ingestelde admin-adres, nooit naar een adres uit
+het verzoek: de studiosleutel (`x-scraper-secret`) zit in een publieke bundle.
+De knop gebruikt dezelfde `SANITY_STUDIO_REALWORKS_URL` (alleen de origin) en
+`SANITY_STUDIO_SCRAPER_SECRET` als de andere knoppen; er is geen nieuwe
+variabele nodig.
+
 #### Opmaak van de mail
 
 De mail is een opgemaakt sjabloon (`app/src/lib/form-mail.ts`): een gekleurde
