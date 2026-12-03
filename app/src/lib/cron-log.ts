@@ -9,7 +9,7 @@
  */
 import { getWriteClient } from '@/sanity/write-client';
 
-export const CRON_TASKS = ['funda-reviews', 'import-realworks'] as const;
+export const CRON_TASKS = ['funda-reviews', 'import-realworks', 'test-mail'] as const;
 export type CronTask = (typeof CRON_TASKS)[number];
 
 export type CronTrigger = 'cron' | 'studio' | 'onbekend';

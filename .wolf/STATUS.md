@@ -2,13 +2,18 @@
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-11-25
+> Last updated: 2026-12-03
 
 ---
 
 ## ✅ Done
 
 <!-- Move items here from "🚀 Next phase" when finished. Group by area. -->
+
+**SMTP naast Mailjet + testmail (03-12-2026, PR #29)**
+- Formuliermail via SMTP (nodemailer) zodra `SMTP_HOST` of Studio-veld SMTP Host gezet is, anders Mailjet. Env wint per veld; Studio-velden `smtpHost/Port/User/Password` op formGeneralSettings zijn terugval. Gedeelde logica in `app/src/lib/send-mail.ts` (`resolveMailSettings`).
+- `POST /api/test-mail` (studiosleutel) + **Tools → Testmail** in de studio: stuurt naar het admin-adres, logt methode/server/afzender/ontvanger/serverantwoord als `cronLog` taak `test-mail` (Logs-paneel) en in de serverlog.
+- Open: studio deployen (nieuwe velden + tool); nog niet getest tegen een echte SMTP-server.
 
 **Partners-blok op home (25-11-2026)**
 - Design: sectie "Met deze bedrijven werken wij graag samen" onderaan `~/Downloads/hart-en-huis-home.html` (tussen CTA-band en footer).

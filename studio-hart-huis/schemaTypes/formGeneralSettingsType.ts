@@ -2,12 +2,13 @@ import {CogIcon} from '@sanity/icons/Cog'
 import {defineField, defineType} from 'sanity'
 
 /**
- * Mail and spam settings shared by every `form`. Sending goes through
- * Mailjet's HTTP API; see app/src/app/api/submit-form/route.ts.
+ * Mail and spam settings shared by every `form`. Sending goes through an SMTP
+ * server when an SMTP host is set, otherwise Mailjet's HTTP API; see
+ * app/src/app/api/submit-form/route.ts.
  *
- * The API credentials here are a fallback only. A Sanity dataset is readable
+ * The credentials here are a fallback only. A Sanity dataset is readable
  * by anyone who knows the project id, so in production these belong in the
- * app environment (MAILJET_API_KEY / MAILJET_API_SECRET), which wins.
+ * app environment (MAILJET_* / SMTP_*), which wins.
  */
 export const formGeneralSettingsType = defineType({
   name: 'formGeneralSettings',
@@ -28,7 +29,7 @@ export const formGeneralSettingsType = defineType({
       title: 'Sender address',
       type: 'string',
       description:
-        'Address the mail is sent from. Must be a sender Mailjet has validated, otherwise it is rejected. Falls back to the admin address.',
+        'Address the mail is sent from. Must be a sender Mailjet (or the SMTP server) accepts, otherwise it is rejected. Falls back to the admin address.',
       validation: (rule) => rule.email(),
     }),
     defineField({
@@ -48,6 +49,32 @@ export const formGeneralSettingsType = defineType({
       title: 'Mailjet API Secret',
       type: 'string',
       description: 'Fallback only — prefer MAILJET_API_SECRET in the app environment.',
+    }),
+    defineField({
+      name: 'smtpHost',
+      title: 'SMTP Host',
+      type: 'string',
+      description:
+        'Fallback only — prefer SMTP_HOST in the app environment. When set, mail goes out via this SMTP server instead of Mailjet.',
+    }),
+    defineField({
+      name: 'smtpPort',
+      title: 'SMTP Port',
+      type: 'number',
+      description: '587 (STARTTLS) or 465 (TLS). Empty = 587. Env SMTP_PORT wins.',
+      validation: (rule) => rule.integer().min(1).max(65535),
+    }),
+    defineField({
+      name: 'smtpUser',
+      title: 'SMTP User',
+      type: 'string',
+      description: 'Fallback only — prefer SMTP_USER in the app environment.',
+    }),
+    defineField({
+      name: 'smtpPassword',
+      title: 'SMTP Password',
+      type: 'string',
+      description: 'Fallback only — prefer SMTP_PASSWORD in the app environment.',
     }),
     defineField({
       // Niet 'logo': dat veld bestaat ook op navigation/footer, en de queries

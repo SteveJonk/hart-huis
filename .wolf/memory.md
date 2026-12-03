@@ -605,3 +605,12 @@
 |------|--------|---------|---------|--------|
 | 15:01 | partners block: schema, component, PageBuilder, seed:partners-home (seeded prod) | partnersType.ts, Partners.tsx, PageBuilder.tsx, seed/home.ts, shared.ts | ok, verified in browser | ~40k |
 | 15:09 | NVM strip badgeImage (dark svg logo), seed:nvm-badge-home (seeded prod) | servicesType.ts, Strip.tsx, Services.tsx, PageBuilder.tsx, seed/home.ts | ok, verified in browser | ~20k |
+| 15:40 | Docker-herstart = proxy dode socket (live-restore); systemd drop-in geplaatst en getest | server | opgelost | ~15k |
+
+## Session: 2026-12-03 11:13
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 2026-12-03 | SMTP (nodemailer) naast Mailjet in submit-form: SMTP_HOST gezet = SMTP, anders Mailjet; env-only | app/src/app/api/submit-form/route.ts, app/.env.example, docs/formulieren.md | tsc+eslint groen, nodemailer getest tegen lokale SMTP-sink | ~4k |
+| 2026-12-03 | SMTP-velden als Studio-terugval (formGeneralSettings smtpHost/Port/User/Password), query + typegen + route | studio-hart-huis/schemaTypes/formGeneralSettingsType.ts, app/src/sanity/queries.ts, sanity.types.ts, route.ts, docs/formulieren.md | tsc app+studio, eslint groen | ~3k |
+| 2026-12-03 | Testmail: lib/send-mail.ts (gedeelde provider-keuze), /api/test-mail met cronLog 'test-mail', studio Tools → Testmail | app/src/lib/send-mail.ts, app/src/app/api/test-mail/route.ts, studio-hart-huis/tools/TestMailTool.tsx, structure.ts, logsData.ts, LogsTool.tsx, cronLogType.ts | route getest tegen SMTP-sink (200 + ECONNREFUSED→502) | ~8k |
