@@ -615,3 +615,9 @@
 | 2026-12-03 | SMTP-velden als Studio-terugval (formGeneralSettings smtpHost/Port/User/Password), query + typegen + route | studio-hart-huis/schemaTypes/formGeneralSettingsType.ts, app/src/sanity/queries.ts, sanity.types.ts, route.ts, docs/formulieren.md | tsc app+studio, eslint groen | ~3k |
 | 2026-12-03 | Testmail: lib/send-mail.ts (gedeelde provider-keuze), /api/test-mail met cronLog 'test-mail', studio Tools → Testmail | app/src/lib/send-mail.ts, app/src/app/api/test-mail/route.ts, studio-hart-huis/tools/TestMailTool.tsx, structure.ts, logsData.ts, LogsTool.tsx, cronLogType.ts | route getest tegen SMTP-sink (200 + ECONNREFUSED→502) | ~8k |
 | 2026-12-03 | SMTP connection/greeting timeout 2 min -> 15 s (TransIP 465 timeout op server; advies poort 587) | app/src/lib/send-mail.ts | getest: onbereikbare host faalt na 15s | ~2k |
+
+## Session: 2026-12-03 13:01
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:45 | cron.mjs: default naar PORT i.p.v. 3000, toon fetch-cause | app/cron.mjs, docs/geplande-taken.md | fixed, stub-getest | ~2k |
