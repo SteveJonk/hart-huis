@@ -41,6 +41,10 @@ async function sendViaSmtp(
       host,
       port,
       secure: port === 465,
+      // nodemailer waits 2 minutes by default; a blocked port should fail fast
+      // so the visitor (and the Testmail button) gets an answer.
+      connectionTimeout: 15_000,
+      greetingTimeout: 15_000,
       ...(user ? { auth: { user, pass } } : {}),
     })
     .sendMail({
