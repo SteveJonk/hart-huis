@@ -224,6 +224,13 @@ export const klantverhaalType = defineType({
       validation: (rule) => rule.assetRequired(),
     }),
     defineField({
+      name: 'makelaarNaam',
+      title: 'Regel onder de quote van de makelaar',
+      type: 'string',
+      group: 'details',
+      description: 'Optioneel. Leeg = "Dorien Hollemans · NVM Register Makelaar & Taxateur".',
+    }),
+    defineField({
       name: 'date',
       title: 'Datum',
       type: 'date',

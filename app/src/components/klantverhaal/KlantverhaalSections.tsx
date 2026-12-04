@@ -182,7 +182,7 @@ export function KlantverhaalInhoud({
   );
 }
 
-export function MakelaarQuote({ quote, image }: { quote?: string | null; image?: Img }) {
+export function MakelaarQuote({ quote, image, wie }: { quote?: string | null; image?: Img; wie?: string | null }) {
   if (!quote) return null;
   const foto = image ?? KLANTVERHAAL_MAKELAAR.image;
   return (
@@ -202,7 +202,7 @@ export function MakelaarQuote({ quote, image }: { quote?: string | null; image?:
             &ldquo;{quote}&rdquo;
           </p>
           <div className='text-[0.84rem] font-semibold tracking-[0.13em] text-[#5d4a43] uppercase'>
-            {KLANTVERHAAL_MAKELAAR.wie}
+            {wie || KLANTVERHAAL_MAKELAAR.wie}
           </div>
         </div>
       </Wrap>

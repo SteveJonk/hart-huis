@@ -81,7 +81,7 @@ export default async function KlantverhaalPage({ params }: KlantverhaalProps) {
           feiten={verhaal.feiten}
           grade={verhaal.grade}
         />
-        <MakelaarQuote quote={verhaal.makelaarQuote} image={toImage(verhaal.makelaarFoto, 240, 240)} />
+        <MakelaarQuote quote={verhaal.makelaarQuote} image={toImage(verhaal.makelaarFoto, 240, 240)} wie={verhaal.makelaarNaam} />
         <MeerVerhalen
           items={verhaal.meer.map((ander) => ({
             href: `/klantverhaal/${ander.slug}`,
