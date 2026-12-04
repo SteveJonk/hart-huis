@@ -651,6 +651,26 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-12-03T12:00:00Z"
+    },
+    {
+      "id": "bug-035",
+      "timestamp": "2026-12-04T00:00:00Z",
+      "error_message": "Multi-step form (formHero, /waardebepaling): 'De reCAPTCHA-controle is niet gelukt. Probeer het opnieuw.' — contact form works",
+      "file": "app/src/components/PageBuilder.tsx",
+      "root_cause": "reCAPTCHA settings were only queried/passed for contactFormSection. formHero's FormRenderer got no recaptcha prop, so no widget and no token, while the submit route requires one whenever recaptchaEnabled is on globally.",
+      "fix": "Added a _type == \"formHero\" branch with recaptcha to PAGE_QUERY, a shared toRecaptcha() in PageBuilder, and a recaptcha prop on FormHero passed to FormRenderer. Ran typegen.",
+      "tags": [
+        "recaptcha",
+        "forms",
+        "formHero",
+        "sanity",
+        "groq"
+      ],
+      "related_bugs": [
+        "bug-018"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-04T00:00:00Z"
     }
   ]
 }
