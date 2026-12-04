@@ -214,6 +214,16 @@ export const klantverhaalType = defineType({
       group: 'details',
     }),
     defineField({
+      name: 'makelaarFoto',
+      title: 'Foto bij de quote van de makelaar',
+      type: 'image',
+      group: 'details',
+      description: 'Optioneel. Zonder foto staat het vaste portret van Dorien naast de quote.',
+      options: {hotspot: true},
+      fields: [altField],
+      validation: (rule) => rule.assetRequired(),
+    }),
+    defineField({
       name: 'date',
       title: 'Datum',
       type: 'date',
