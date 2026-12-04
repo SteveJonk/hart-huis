@@ -614,6 +614,9 @@
 | 2026-12-03 | SMTP (nodemailer) naast Mailjet in submit-form: SMTP_HOST gezet = SMTP, anders Mailjet; env-only | app/src/app/api/submit-form/route.ts, app/.env.example, docs/formulieren.md | tsc+eslint groen, nodemailer getest tegen lokale SMTP-sink | ~4k |
 | 2026-12-03 | SMTP-velden als Studio-terugval (formGeneralSettings smtpHost/Port/User/Password), query + typegen + route | studio-hart-huis/schemaTypes/formGeneralSettingsType.ts, app/src/sanity/queries.ts, sanity.types.ts, route.ts, docs/formulieren.md | tsc app+studio, eslint groen | ~3k |
 | 2026-12-03 | Testmail: lib/send-mail.ts (gedeelde provider-keuze), /api/test-mail met cronLog 'test-mail', studio Tools → Testmail | app/src/lib/send-mail.ts, app/src/app/api/test-mail/route.ts, studio-hart-huis/tools/TestMailTool.tsx, structure.ts, logsData.ts, LogsTool.tsx, cronLogType.ts | route getest tegen SMTP-sink (200 + ECONNREFUSED→502) | ~8k |
+| 21:34 | klantverhaal: optioneel veld makelaarFoto (naast makelaarQuote); MakelaarQuote valt terug op vast portret uit KLANTVERHAAL_MAKELAAR | studio-hart-huis/schemaTypes/klantverhaalType.ts, app/src/sanity/queries.ts, app/src/app/klantverhaal/[slug]/page.tsx, app/src/components/klantverhaal/KlantverhaalSections.tsx | typegen+tsc+eslint ok, fallback gecontroleerd in browser | ~6k |
+| 21:37 | klantverhaal: optioneel veld makelaarNaam (regel onder makelaar-quote), valt terug op KLANTVERHAAL_MAKELAAR.wie | klantverhaalType.ts, queries.ts, page.tsx, KlantverhaalSections.tsx | tsc+eslint ok, fallback gecontroleerd | ~3k |
+||||||| ddddbfb
 | 2026-12-03 | SMTP connection/greeting timeout 2 min -> 15 s (TransIP 465 timeout op server; advies poort 587) | app/src/lib/send-mail.ts | getest: onbereikbare host faalt na 15s | ~2k |
 
 ## Session: 2026-12-03 13:01

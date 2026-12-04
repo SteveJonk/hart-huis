@@ -182,15 +182,16 @@ export function KlantverhaalInhoud({
   );
 }
 
-export function MakelaarQuote({ quote }: { quote?: string | null }) {
+export function MakelaarQuote({ quote, image, wie }: { quote?: string | null; image?: Img; wie?: string | null }) {
   if (!quote) return null;
+  const foto = image ?? KLANTVERHAAL_MAKELAAR.image;
   return (
     <section className='bg-sand py-[84px] max-sm:py-[66px]'>
       <Wrap className='flex max-w-[820px] items-center gap-[34px] max-md:gap-[26px] max-sm:flex-col max-sm:gap-[22px] max-sm:text-center'>
         <div className='relative size-[120px] shrink-0 overflow-hidden rounded-full'>
           <Image
-            src={KLANTVERHAAL_MAKELAAR.image.src}
-            alt={KLANTVERHAAL_MAKELAAR.image.alt}
+            src={foto.src}
+            alt={foto.alt}
             fill
             sizes='120px'
             className='object-cover'
@@ -201,7 +202,7 @@ export function MakelaarQuote({ quote }: { quote?: string | null }) {
             &ldquo;{quote}&rdquo;
           </p>
           <div className='text-[0.84rem] font-semibold tracking-[0.13em] text-[#5d4a43] uppercase'>
-            {KLANTVERHAAL_MAKELAAR.wie}
+            {wie || KLANTVERHAAL_MAKELAAR.wie}
           </div>
         </div>
       </Wrap>

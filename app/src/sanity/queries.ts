@@ -238,6 +238,8 @@ export const KLANTVERHAAL_QUERY = defineQuery(`
     feiten,
     grade,
     makelaarQuote,
+    makelaarFoto,
+    makelaarNaam,
     seo,
     "meer": *[_type == "klantverhaal" && _id != ^._id] | order(date desc, _createdAt desc)[0...3]${klantverhaalCard}
   }
