@@ -616,3 +616,17 @@
 | 2026-12-03 | Testmail: lib/send-mail.ts (gedeelde provider-keuze), /api/test-mail met cronLog 'test-mail', studio Tools → Testmail | app/src/lib/send-mail.ts, app/src/app/api/test-mail/route.ts, studio-hart-huis/tools/TestMailTool.tsx, structure.ts, logsData.ts, LogsTool.tsx, cronLogType.ts | route getest tegen SMTP-sink (200 + ECONNREFUSED→502) | ~8k |
 | 21:34 | klantverhaal: optioneel veld makelaarFoto (naast makelaarQuote); MakelaarQuote valt terug op vast portret uit KLANTVERHAAL_MAKELAAR | studio-hart-huis/schemaTypes/klantverhaalType.ts, app/src/sanity/queries.ts, app/src/app/klantverhaal/[slug]/page.tsx, app/src/components/klantverhaal/KlantverhaalSections.tsx | typegen+tsc+eslint ok, fallback gecontroleerd in browser | ~6k |
 | 21:37 | klantverhaal: optioneel veld makelaarNaam (regel onder makelaar-quote), valt terug op KLANTVERHAAL_MAKELAAR.wie | klantverhaalType.ts, queries.ts, page.tsx, KlantverhaalSections.tsx | tsc+eslint ok, fallback gecontroleerd | ~3k |
+||||||| ddddbfb
+| 2026-12-03 | SMTP connection/greeting timeout 2 min -> 15 s (TransIP 465 timeout op server; advies poort 587) | app/src/lib/send-mail.ts | getest: onbereikbare host faalt na 15s | ~2k |
+
+## Session: 2026-12-03 13:01
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:45 | cron.mjs: default naar PORT i.p.v. 3000, toon fetch-cause | app/cron.mjs, docs/geplande-taken.md | fixed, stub-getest | ~2k |
+
+## Session: 2026-12-04 10:54
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:56 | reCAPTCHA doorgegeven aan formHero (multi-step) form | queries.ts, PageBuilder.tsx, FormHero.tsx, sanity.types.ts | fixed, tsc+lint ok | ~6k |

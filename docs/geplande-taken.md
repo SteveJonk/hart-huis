@@ -44,7 +44,8 @@ Zet in de omgevingsvariabelen van de app: `CRON_SECRET` (verzin een lange
 waarde), naast de bestaande `SANITY_API_WRITE_TOKEN` en
 `REALWORKS_AUTH_HEADER`.
 
-Het verzoek gaat standaard naar `http://127.0.0.1:3000` — binnen de container,
+Het verzoek gaat standaard naar `http://127.0.0.1:$PORT` (3000 als `PORT` niet
+gezet is; Coolify zet hem vaak op 80) — binnen de container,
 dus het hoeft het internet niet op en er is geen CORS in het spel. Luistert de
 app elders, zet dan `CRON_TARGET_URL`.
 

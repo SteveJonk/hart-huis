@@ -191,6 +191,12 @@ const pageFields = /* groq */ `{
           recaptchaSiteKey
         }
       },
+      _type == "formHero" => {
+        "recaptcha": *[_type == "formGeneralSettings"][0]{
+          recaptchaEnabled,
+          recaptchaSiteKey
+        }
+      },
       _type == "faqs" => {
         faqs[]->{
           ...,

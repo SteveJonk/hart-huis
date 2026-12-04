@@ -10,6 +10,11 @@
 
 <!-- Move items here from "🚀 Next phase" when finished. Group by area. -->
 
+**Coolify-crons: poortfout (03-12-2026)**
+- Geplande taken faalden met `fetch failed`: `cron.mjs` ging naar `127.0.0.1:3000`, terwijl Coolify `PORT=80` zet. Doel is nu `127.0.0.1:${PORT||3000}`, en de foutmelding toont de echte oorzaak (`ECONNREFUSED` e.d.). Zie bug in buglog.
+- Coolify-config: env `CRON_SECRET`; Scheduled Tasks `node cron.mjs reviews` (`0 4 * * *`) en `node cron.mjs realworks` (`30 4 * * *`), Container leeg. Vereist redeploy om de nieuwe `cron.mjs` in het image te krijgen.
+- Open: na redeploy `node cron.mjs reviews --dry-run` in de Coolify-terminal; `crons` uit `vercel.json` halen als Vercel nog deployt.
+
 **SMTP naast Mailjet + testmail (03-12-2026, PR #29)**
 - Formuliermail via SMTP (nodemailer) zodra `SMTP_HOST` of Studio-veld SMTP Host gezet is, anders Mailjet. Env wint per veld; Studio-velden `smtpHost/Port/User/Password` op formGeneralSettings zijn terugval. Gedeelde logica in `app/src/lib/send-mail.ts` (`resolveMailSettings`).
 - `POST /api/test-mail` (studiosleutel) + **Tools → Testmail** in de studio: stuurt naar het admin-adres, logt methode/server/afzender/ontvanger/serverantwoord als `cronLog` taak `test-mail` (Logs-paneel) en in de serverlog.
