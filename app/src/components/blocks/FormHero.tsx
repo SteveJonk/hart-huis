@@ -1,5 +1,5 @@
 import Image from '@/components/ui/Image';
-import { FormRenderer } from '@/components/form/FormRenderer';
+import { FormRenderer, type FormRecaptcha } from '@/components/form/FormRenderer';
 import { Wrap } from '@/components/ui/Wrap';
 import type { FormDefinition } from '@/lib/form-fields';
 
@@ -21,6 +21,7 @@ export type FormHeroProps = {
   formLead?: string;
   form?: FormDefinition;
   privacyNote?: string;
+  recaptcha?: FormRecaptcha;
 };
 
 /**
@@ -44,6 +45,7 @@ export function FormHero({
   formLead,
   form,
   privacyNote,
+  recaptcha,
 }: FormHeroProps) {
   return (
     <header className='relative overflow-hidden pt-[150px] pb-24 max-md:pt-[118px] max-md:pb-[72px] max-sm:pt-[104px] max-sm:pb-[60px]'>
@@ -121,6 +123,7 @@ export function FormHero({
           {form ? (
             <FormRenderer
               form={form}
+              recaptcha={recaptcha}
               title={formTitle}
               lead={formLead}
               footer={

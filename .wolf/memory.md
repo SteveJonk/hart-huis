@@ -621,3 +621,9 @@
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
 | 14:45 | cron.mjs: default naar PORT i.p.v. 3000, toon fetch-cause | app/cron.mjs, docs/geplande-taken.md | fixed, stub-getest | ~2k |
+
+## Session: 2026-12-04 10:54
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:56 | reCAPTCHA doorgegeven aan formHero (multi-step) form | queries.ts, PageBuilder.tsx, FormHero.tsx, sanity.types.ts | fixed, tsc+lint ok | ~6k |

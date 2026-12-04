@@ -35,6 +35,7 @@ import { UitgelichteReview } from '@/components/blocks/UitgelichteReview';
 import { ValueCards } from '@/components/blocks/ValueCards';
 import { CenteredCta } from '@/components/blocks/CenteredCta';
 import { FormHero } from '@/components/blocks/FormHero';
+import type { FormRecaptcha } from '@/components/form/FormRenderer';
 import { IconCards } from '@/components/blocks/IconCards';
 import { NumberedSteps } from '@/components/blocks/NumberedSteps';
 import { PersonQuote } from '@/components/blocks/PersonQuote';
@@ -70,6 +71,17 @@ type SanityWoningCard = {
 };
 
 type PageBlock = NonNullable<NonNullable<PAGE_QUERY_RESULT>['content']>[number];
+
+/** Public reCAPTCHA settings for a form block, or undefined when it is off. */
+function toRecaptcha(value: unknown): FormRecaptcha | undefined {
+  const r = value as
+    | { recaptchaEnabled?: boolean | null; recaptchaSiteKey?: string | null }
+    | null
+    | undefined;
+  return r?.recaptchaEnabled && r.recaptchaSiteKey
+    ? { enabled: true, siteKey: r.recaptchaSiteKey }
+    : undefined;
+}
 
 function toCta(cta: SanityCta | undefined | null) {
   const href = resolveHref(cta);
@@ -759,9 +771,6 @@ function renderBlock(block: PageBlock) {
             cta?: SanityCta;
           }
         | undefined;
-      const recaptcha = block.recaptcha as
-        { recaptchaEnabled?: boolean; recaptchaSiteKey?: string } | undefined;
-
       return (
         <ContactForm
           key={block._key}
@@ -784,11 +793,7 @@ function renderBlock(block: PageBlock) {
                 }
               : undefined
           }
-          recaptcha={
-            recaptcha?.recaptchaEnabled && recaptcha.recaptchaSiteKey
-              ? { enabled: true, siteKey: recaptcha.recaptchaSiteKey }
-              : undefined
-          }
+          recaptcha={toRecaptcha(block.recaptcha)}
         />
       );
     }
@@ -836,6 +841,7 @@ function renderBlock(block: PageBlock) {
           formLead={block.formLead}
           form={toFormDefinition(block.form)}
           privacyNote={block.privacyNote}
+          recaptcha={toRecaptcha(block.recaptcha)}
         />
       );
     }
