@@ -630,3 +630,9 @@
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
 | 10:56 | reCAPTCHA doorgegeven aan formHero (multi-step) form | queries.ts, PageBuilder.tsx, FormHero.tsx, sanity.types.ts | fixed, tsc+lint ok | ~6k |
+
+## Session: 2026-12-07 09:03
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 09:07 | Dubbele Funda-reviews: oorzaak (Funda hernoemde anonieme reviewer → nieuw hash-id), natural-key-fallback in upsert, 31 kopieën verwijderd, import geverifieerd (0 nieuw) | app/src/app/api/scrape-funda-reviews/route.ts | fixed, niet gecommit | ~40k |

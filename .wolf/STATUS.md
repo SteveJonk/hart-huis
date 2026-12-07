@@ -2,13 +2,19 @@
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-12-03
+> Last updated: 2026-12-07
 
 ---
 
 ## ✅ Done
 
 <!-- Move items here from "🚀 Next phase" when finished. Group by area. -->
+
+**Dubbele Funda-reviews (07-12-2026, bug-036)**
+- Oorzaak: Funda hernoemde "Een funda gebruiker" → "Een Fundagebruiker"; die naam zit in de hash van het `_id`, dus de import van 3 dec maakte 31 anonieme reviews opnieuw aan.
+- Fix in `upsertReviews` (`app/src/app/api/scrape-funda-reviews/route.ts`): onbekend `_id` → zoek bestaande review op type+adres+datum+cijfer+tekst en schrijf daarheen.
+- 31 kopieën uit production verwijderd (geen verwijzingen). Import 2x lokaal gedraaid: 0 nieuw. **Nog niet gecommit/gedeployed** — de oude code zoekt alleen op `_id`, dus de cron van 04:00 maakt de 31 kopieën opnieuw aan tot de fix live staat. Draai na de deploy desnoods nog eens de opruiming (dubbelen op type+adres+datum+cijfer+tekst, oudste houden).
+- Open: scraper vindt 49 reviews, Sanity heeft er meer; en "pagina N leverde 0 reviews op en zegt niet dat hij leeg is" — Funda's lege-paginatekst is waarschijnlijk ook gewijzigd. Nalopen.
 
 **Coolify-crons: poortfout (03-12-2026)**
 - Geplande taken faalden met `fetch failed`: `cron.mjs` ging naar `127.0.0.1:3000`, terwijl Coolify `PORT=80` zet. Doel is nu `127.0.0.1:${PORT||3000}`, en de foutmelding toont de echte oorzaak (`ECONNREFUSED` e.d.). Zie bug in buglog.
