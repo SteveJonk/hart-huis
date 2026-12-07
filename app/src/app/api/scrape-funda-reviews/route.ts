@@ -88,20 +88,35 @@ function toDocument(review: ScrapedReview): ReviewDocument {
 }
 
 /**
- * Idempotent: het `_id` is een hash van type + naam + adres + datum, dus een
- * tweede run raakt dezelfde documenten aan in plaats van kopieën te maken.
- * Bestaande verwijzingen (zoals de uitgelichte review) blijven zo intact.
+ * Een review herkend aan wat erin staat, los van hoe Funda de reviewer noemt.
+ * De tekst hoort erbij: Kochstraat 23 heeft twee verschillende reviews met
+ * hetzelfde adres, dezelfde datum en hetzelfde cijfer.
+ */
+function naturalKey(doc: Record<string, unknown>): string {
+  return [doc.type, doc.name, doc.date, doc.grade, doc.quote].map((v) => v ?? '').join('|');
+}
+
+/**
+ * Idempotent: het `_id` is een hash van type + naam + adres + datum + cijfer,
+ * dus een tweede run raakt dezelfde documenten aan in plaats van kopieën te
+ * maken. Bestaande verwijzingen (zoals de uitgelichte review) blijven intact.
+ *
+ * Vindt het `_id` niets, dan zoeken we op wat de review zegt (naturalKey). Funda
+ * hernoemde "Een funda gebruiker" naar "Een Fundagebruiker"; dat veranderde
+ * de hash, en elke anonieme review stond er daarna twee keer in (bug-036).
  */
 async function upsertReviews(reviews: ScrapedReview[]) {
   const client = getWriteClient();
   const documents = reviews.map(toDocument);
-  const ids = documents.map((doc) => doc._id);
 
   const existing = await client.fetch<Array<Record<string, unknown> & { _id: string }>>(
-    `*[_type == "review" && _id in $ids]{_id, ${SCRAPED_FIELDS.join(', ')}}`,
-    { ids },
+    `*[_type == "review" && defined(fundaKey) && !(_id in path("drafts.**"))]{_id, ${SCRAPED_FIELDS.join(', ')}}`,
   );
   const byId = new Map(existing.map((doc) => [doc._id, doc]));
+  const claimed = new Set(documents.map((doc) => doc._id).filter((id) => byId.has(id)));
+  const byNaturalKey = new Map(
+    existing.filter((doc) => !claimed.has(doc._id)).map((doc) => [naturalKey(doc), doc]),
+  );
 
   let created = 0;
   let updated = 0;
@@ -109,7 +124,14 @@ async function upsertReviews(reviews: ScrapedReview[]) {
 
   const transaction = client.transaction();
   for (const doc of documents) {
-    const current = byId.get(doc._id);
+    let current = byId.get(doc._id);
+    if (!current) {
+      current = byNaturalKey.get(naturalKey(doc));
+      if (current) {
+        byNaturalKey.delete(naturalKey(doc));
+        doc._id = current._id;
+      }
+    }
 
     // GROQ geeft `null` terug voor een veld dat niet gezet is en wij `undefined`;
     // zonder gelijktrekken zou elke run alles "gewijzigd" noemen.

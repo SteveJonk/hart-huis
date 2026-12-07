@@ -671,6 +671,25 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-12-04T00:00:00Z"
+    },
+    {
+      "id": "bug-036",
+      "timestamp": "2026-12-07T12:00:00Z",
+      "error_message": "Door de automatische review-import stonden veel beoordelingen dubbel op de site (31 kopieën, aangemaakt op 3 dec 2026).",
+      "file": "app/src/app/api/scrape-funda-reviews/route.ts",
+      "root_cause": "Het Sanity-_id is een hash van type+reviewernaam+adres+datum+cijfer. Funda hernoemde de anonieme reviewer van 'Een funda gebruiker' naar 'Een Fundagebruiker'; daardoor kreeg elke anonieme review een nieuw _id en maakte de upsert er een tweede document van.",
+      "fix": "upsertReviews valt bij een onbekend _id terug op een natural key (type+adres+datum+cijfer+tekst) tegen alle bestaande Funda-reviews en schrijft dan naar het bestaande _id (fundaKey wordt bijgewerkt). Tekst hoort in die sleutel: Kochstraat 23 heeft twee echte reviews met gelijk adres/datum/cijfer. 31 kopieën (geen verwijzingen) verwijderd; daarna import 2x gedraaid: 0 nieuw, daarna alles ongewijzigd.",
+      "tags": [
+        "funda",
+        "reviews",
+        "import",
+        "duplicates",
+        "sanity",
+        "idempotent"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-07T12:00:00Z"
     }
   ]
 }
