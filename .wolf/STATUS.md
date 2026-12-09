@@ -2,13 +2,17 @@
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-12-07
+> Last updated: 2026-12-09
 
 ---
 
 ## ✅ Done
 
 <!-- Move items here from "🚀 Next phase" when finished. Group by area. -->
+
+**Partnerlogo's linkbaar (09-12-2026)**
+- `partners.logos[]` kreeg optioneel veld `url` (type url, http/https). `Partners.tsx` maakt van de tegel een `<a target=_blank rel=noopener>` als het gezet is; zonder url blijft het een div. `content[]{...}` in de query spreidt het veld al mee, alleen typegen nodig.
+- Open: studio deployen, dan de links invullen in Sanity. Branch `feat/partner-logo-links`.
 
 **Dubbele Funda-reviews (07-12-2026, bug-036)**
 - Oorzaak: Funda hernoemde "Een funda gebruiker" → "Een Fundagebruiker"; die naam zit in de hash van het `_id`, dus de import van 3 dec maakte 31 anonieme reviews opnieuw aan.

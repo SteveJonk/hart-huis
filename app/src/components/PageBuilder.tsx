@@ -545,9 +545,10 @@ function renderBlock(block: PageBlock) {
       );
     }
     case 'partners': {
-      const logos = block.logos
-        ?.map((logo) => toImage(logo, 480))
-        .filter((logo): logo is { src: string; alt: string } => Boolean(logo));
+      const logos = block.logos?.flatMap((logo) => {
+        const image = toImage(logo, 480);
+        return image ? [{ ...image, url: logo.url ?? undefined }] : [];
+      });
       return (
         <Partners
           key={block._key}
