@@ -120,6 +120,7 @@ export type Partners = {
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt: string;
+    url?: string;
     _type: "image";
     _key: string;
   }>;
@@ -2721,6 +2722,7 @@ export type PAGE_QUERY_RESULT = {
           hotspot?: SanityImageHotspot;
           crop?: SanityImageCrop;
           alt: string;
+          url?: string;
           _type: "image";
           _key: string;
         }>;
@@ -4568,6 +4570,7 @@ export type WERKGEBIED_QUERY_RESULT = {
           hotspot?: SanityImageHotspot;
           crop?: SanityImageCrop;
           alt: string;
+          url?: string;
           _type: "image";
           _key: string;
         }>;

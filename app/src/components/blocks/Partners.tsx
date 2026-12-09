@@ -4,7 +4,7 @@ import { Reveal } from '@/components/ui/Reveal';
 import { Wrap } from '@/components/ui/Wrap';
 import { HOME_PARTNERS } from '@/lib/home-content';
 
-export type PartnerLogo = { src: string; alt: string };
+export type PartnerLogo = { src: string; alt: string; url?: string };
 
 export type PartnersProps = {
   eyebrow?: string;
@@ -41,9 +41,15 @@ export function Partners({
                   'max-[620px]:h-[104px] max-[620px]:w-[calc(50%-7px)] max-[620px]:px-[26px] max-[620px]:py-[22px]',
                 ].join(' ')}
               >
-                <div className='relative size-full'>
-                  <Image src={logo.src} alt={logo.alt} fill sizes='240px' className='object-contain' />
-                </div>
+                {logo.url ? (
+                  <a href={logo.url} target='_blank' rel='noopener noreferrer' className='relative block size-full'>
+                    <Image src={logo.src} alt={logo.alt} fill sizes='240px' className='object-contain' />
+                  </a>
+                ) : (
+                  <div className='relative size-full'>
+                    <Image src={logo.src} alt={logo.alt} fill sizes='240px' className='object-contain' />
+                  </div>
+                )}
               </li>
             ))}
           </ul>

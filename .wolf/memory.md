@@ -636,3 +636,9 @@
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
 | 09:07 | Dubbele Funda-reviews: oorzaak (Funda hernoemde anonieme reviewer → nieuw hash-id), natural-key-fallback in upsert, 31 kopieën verwijderd, import geverifieerd (0 nieuw) | app/src/app/api/scrape-funda-reviews/route.ts | fixed, niet gecommit | ~40k |
+
+## Session: 2026-12-09 14:29
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:31 | optional url on partner logos, rendered as link | partnersType.ts, Partners.tsx, PageBuilder.tsx, sanity.types.ts | tsc+lint ok | ~3k |
