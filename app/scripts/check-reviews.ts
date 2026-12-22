@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import {
   formatGrade,
+  fillReviewTokens,
   formatReviewDate,
   gradeDistribution,
   reviewCountLabel,
@@ -14,7 +15,20 @@ import {
   truncateQuote,
 } from '../src/lib/reviews';
 
-assert.equal(formatGrade(9.55), '9,6');
+// {{cijfer}} en {{aantal}} worden overal ingevuld, ook diep in een document
+assert.deepEqual(
+  fillReviewTokens(
+    { seo: { description: 'een {{cijfer}} op Funda uit {{ aantal }} reviews' }, n: 3, blocks: [{ score: '{{cijfer}}' }] },
+    { gemiddeldCijfer: 9.6237, totaalReviews: 51 },
+  ),
+  { seo: { description: 'een 9,6 op Funda uit 51 reviews' }, n: 3, blocks: [{ score: '9,6' }] },
+);
+assert.equal(fillReviewTokens('geen tokens', {}), 'geen tokens');
+
+// afkappen zoals Funda, niet afronden: 51 reviews met gemiddeld 9,651 → Funda toont 9,6
+assert.equal(formatGrade(9.651), '9,6');
+assert.equal(formatGrade(9.55), '9,5');
+assert.equal(formatGrade(9.7), '9,7');
 assert.equal(formatGrade(9), '9,0');
 assert.equal(formatGrade(10), '10,0');
 

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
 import { PageBuilder } from '@/components/PageBuilder';
 import { PageWrapper } from '@/components/layout/PageWrapper';
-import { client } from '@/sanity/client';
+import { client, withReviewTokens } from '@/sanity/client';
 import { pageJsonLd, pageFaqs } from '@/lib/json-ld';
 import { pageMetadata, seoImageUrl } from '@/sanity/metadata';
 import { WERKGEBIED_QUERY } from '@/sanity/queries';
@@ -16,12 +16,12 @@ type WerkgebiedProps = {
 
 export async function generateMetadata({ params }: WerkgebiedProps): Promise<Metadata> {
   const { slug } = await params;
-  return pageMetadata(await client.fetch(WERKGEBIED_QUERY, { slug }, options));
+  return pageMetadata(await withReviewTokens(await client.fetch(WERKGEBIED_QUERY, { slug }, options)));
 }
 
 export default async function WerkgebiedPage({ params }: WerkgebiedProps) {
   const { slug } = await params;
-  const page = await client.fetch(WERKGEBIED_QUERY, { slug }, options);
+  const page = await withReviewTokens(await client.fetch(WERKGEBIED_QUERY, { slug }, options));
 
   if (!page) {
     notFound();

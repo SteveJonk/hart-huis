@@ -7,6 +7,9 @@ const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // src/proxy.ts doet het weghalen van de slash aan het eind zelf, ná de
+  // doorverwijzingen: anders krijgt /object/oud/ eerst een 308 en dan pas de 301.
+  skipTrailingSlashRedirect: true,
   // Anchor Turbopack to this app; stray ~/ lockfiles otherwise become the root.
   turbopack: {
     root: projectRoot,

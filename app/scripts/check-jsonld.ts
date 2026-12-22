@@ -87,7 +87,7 @@ assert.equal(aggregateRating({totaalReviews: 12, gemiddeldCijfer: null}), undefi
 assert.equal(aggregateRating({totaalReviews: 0, gemiddeldCijfer: 9}), undefined, 'geen reviews, geen rating')
 assert.deepEqual(aggregateRating({totaalReviews: 84, gemiddeldCijfer: 9.6666}), {
   '@type': 'AggregateRating',
-  ratingValue: 9.7,
+  ratingValue: 9.6, // afgekapt zoals Funda
   reviewCount: 84,
   bestRating: 10,
   worstRating: 1,
@@ -169,10 +169,10 @@ assert.equal(availability('verkocht'), 'https://schema.org/SoldOut')
 assert.equal(availability('voorbehoud'), 'https://schema.org/LimitedAvailability')
 assert.equal(availability(null), 'https://schema.org/InStock', 'onbekend telt als beschikbaar')
 
-// De Engelse helft en de opmaakmarkeringen horen niet in een beschrijving.
+// Opmaakmarkeringen horen niet in een beschrijving.
 assert.equal(
   plainDescription('**Mooi huis**<br>- ruime tuin<br>- garage<br>**English**<br>Nice house'),
-  'Mooi huis ruime tuin, garage',
+  'Mooi huis ruime tuin, garage English Nice house', // de Engelse helft blijft staan sinds e01719a
 )
 assert.equal(plainDescription(null), undefined)
 assert.ok((plainDescription('a '.repeat(400))?.length ?? 0) <= 401, 'lange tekst wordt afgekapt')
@@ -303,7 +303,33 @@ function countKey(value: unknown, key: string): number {
 const siteGraaf = siteJsonLd({
   address: ['Vergierdeweg 288', '2026 ZK Haarlem'],
   stats: {totaalReviews: 84, gemiddeldCijfer: 9.7},
+  // Met makelaar: kantoor -> founder/employee -> Person mag geen tweede pad
+  // naar de rating openen (dus geen Person.worksFor terug).
+  extra: {
+    foundingDate: '2021-05-01',
+    openingHours: [{days: ['Monday', 'Friday'], opens: '09:00', closes: '17:30'}],
+    makelaar: {name: 'Dorien Hollemans', page: '/over-ons', credentials: [{name: 'NVM', identifier: null}]},
+  },
 })
+
+{
+  const graaf = (siteGraaf?.['@graph'] ?? []) as JsonLdNode[]
+  const persoon = graaf.find((n) => n['@type'] === 'Person')!
+  const kantoor = graaf.find((n) => n['@type'] === 'RealEstateAgent')!
+  assert.equal(persoon['@id'], 'https://hartenhuis.nl/over-ons#dorien-hollemans')
+  assert.equal(persoon.givenName, 'Dorien')
+  assert.equal(persoon.familyName, 'Hollemans')
+  assert.equal(persoon.worksFor, undefined)
+  assert.deepEqual(kantoor.founder, {'@id': persoon['@id']})
+  assert.deepEqual(kantoor.employee, {'@id': persoon['@id']})
+  assert.deepEqual(kantoor.openingHoursSpecification, [
+    {'@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Friday'], opens: '09:00', closes: '17:30'},
+  ])
+  // zonder makelaar geen Person en geen kale founder
+  const zonder = (siteJsonLd({})?.['@graph'] ?? []) as JsonLdNode[]
+  assert.ok(!zonder.some((n) => n['@type'] === 'Person'))
+  assert.equal(zonder[0].founder, undefined)
+}
 
 /** De knopen van één pagina zoals de bezoeker ze krijgt: site + route. */
 function paginaKnopen(pagina: JsonLdNode | null): JsonLdNode[] {
@@ -355,10 +381,13 @@ assert.equal(
 
 // 6. De query levert de vorm die aggregateRating leest.
 async function checkStatsQuery() {
+  const recent = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10)
   const dataset = [
-    {_id: 'a', _type: 'review', grade: 9.5, type: 'Verkoop'},
-    {_id: 'b', _type: 'review', grade: 10, type: 'Aankoop'},
-    {_id: 'c', _type: 'review', type: 'Verkoop'},
+    {_id: 'a', _type: 'review', grade: 9.5, type: 'Verkoop', date: recent},
+    {_id: 'b', _type: 'review', grade: 10, type: 'Aankoop', date: recent},
+    {_id: 'c', _type: 'review', type: 'Verkoop', date: recent},
+    // Ouder dan 24 maanden: telt bij Funda niet meer mee, hier dus ook niet.
+    {_id: 'oud', _type: 'review', grade: 2, type: 'Verkoop', date: '2020-01-01'},
   ]
   const stats = (await (
     await evaluate(parse(REVIEW_STATS_QUERY), {dataset})
@@ -366,7 +395,7 @@ async function checkStatsQuery() {
 
   assert.deepEqual(aggregateRating(stats), {
     '@type': 'AggregateRating',
-    ratingValue: 9.8,
+    ratingValue: 9.7, // (9,5 + 10) / 2 = 9,75, afgekapt
     reviewCount: 3,
     bestRating: 10,
     worstRating: 1,

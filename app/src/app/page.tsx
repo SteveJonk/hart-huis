@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
 import { PageBuilder } from '@/components/PageBuilder';
 import { PageWrapper } from '@/components/layout/PageWrapper';
-import { client } from '@/sanity/client';
+import { client, withReviewTokens } from '@/sanity/client';
 import { pageJsonLd, pageFaqs } from '@/lib/json-ld';
 import { pageMetadata, seoImageUrl } from '@/sanity/metadata';
 import { PAGE_QUERY } from '@/sanity/queries';
@@ -11,13 +11,13 @@ import { PAGE_QUERY } from '@/sanity/queries';
 const options = { next: { revalidate: 30 } };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await client.fetch(PAGE_QUERY, { slug: 'home' }, options);
+  const page = await withReviewTokens(await client.fetch(PAGE_QUERY, { slug: 'home' }, options));
 
   return pageMetadata(page, { isHome: true });
 }
 
 export default async function HomePage() {
-  const page = await client.fetch(PAGE_QUERY, { slug: 'home' }, options);
+  const page = await withReviewTokens(await client.fetch(PAGE_QUERY, { slug: 'home' }, options));
 
   if (!page) {
     notFound();

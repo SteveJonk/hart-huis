@@ -72,11 +72,18 @@ const formProjection = /* groq */ `{
  * Bewust niet opgeslagen: een afgeleide waarde kan niet verouderen.
  * `math::avg` geeft null zolang geen enkele review een cijfer heeft.
  */
+/**
+ * Funda rekent cijfer en aantal over de laatste 24 maanden ("gebaseerd op 51
+ * beoordelingen in de laatste 24 maanden"); de import houdt oudere reviews
+ * gewoon bij. Zonder dit venster liep ons aantal steeds verder voor op Funda.
+ */
+const recentReview = /* groq */ `_type == "review" && dateTime(date + "T00:00:00Z") > dateTime(now()) - 60*60*24*730`;
+
 const reviewStats = /* groq */ `{
-  "totaalReviews": count(*[_type == "review"]),
-  "totaalAankoop": count(*[_type == "review" && type == "Aankoop"]),
-  "totaalVerkoop": count(*[_type == "review" && type == "Verkoop"]),
-  "gemiddeldCijfer": math::avg(*[_type == "review" && defined(grade)].grade)
+  "totaalReviews": count(*[${recentReview}]),
+  "totaalAankoop": count(*[${recentReview} && type == "Aankoop"]),
+  "totaalVerkoop": count(*[${recentReview} && type == "Verkoop"]),
+  "gemiddeldCijfer": math::avg(*[${recentReview} && defined(grade)].grade)
 }`;
 
 /**
@@ -84,11 +91,11 @@ const reviewStats = /* groq */ `{
  * (9,5 telt als een 10), alles onder de 6,5 valt in de restbak.
  */
 const reviewDistribution = /* groq */ `{
-  "cijfer10": count(*[_type == "review" && grade >= 9.5]),
-  "cijfer9": count(*[_type == "review" && grade >= 8.5 && grade < 9.5]),
-  "cijfer8": count(*[_type == "review" && grade >= 7.5 && grade < 8.5]),
-  "cijfer7": count(*[_type == "review" && grade >= 6.5 && grade < 7.5]),
-  "cijfer6": count(*[_type == "review" && defined(grade) && grade < 6.5])
+  "cijfer10": count(*[${recentReview} && grade >= 9.5]),
+  "cijfer9": count(*[${recentReview} && grade >= 8.5 && grade < 9.5]),
+  "cijfer8": count(*[${recentReview} && grade >= 7.5 && grade < 8.5]),
+  "cijfer7": count(*[${recentReview} && grade >= 6.5 && grade < 7.5]),
+  "cijfer6": count(*[${recentReview} && defined(grade) && grade < 6.5])
 }`;
 
 /** Velden die een reviewkaart nodig heeft, inclusief de deelcijfers. */
@@ -424,5 +431,29 @@ export const FOOTER_QUERY = defineQuery(`
     certificationLogos[]{ alt, url, asset },
     copyright,
     legalLinks[]${linkExpansion}
+  }
+`);
+
+/** Gelezen door `src/proxy.ts`, niet door een pagina. */
+export const REDIRECTS_QUERY = defineQuery(`
+  *[_type == "redirect" && defined(source)]{ source, destination, statusCode }
+`);
+
+/** Aanvullende schema.org-gegevens van kantoor en makelaar (zie json-ld.ts). */
+export const STRUCTURED_DATA_QUERY = defineQuery(`
+  *[_id == "structuredData"][0]{
+    foundingDate,
+    openingHours[]{ days, opens, closes },
+    geo{ latitude, longitude },
+    hasMap,
+    memberOf[]{ name, url },
+    knowsAbout,
+    sameAs,
+    makelaar{
+      name, jobTitle, description, page, email, telephone, knowsAbout, sameAs,
+      "image": image.asset->url,
+      credentials[]{ name, identifier, issuer, issuerUrl },
+      memberOf[]{ name, url }
+    }
   }
 `);

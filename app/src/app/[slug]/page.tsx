@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
 import { PageBuilder } from '@/components/PageBuilder';
 import { PageWrapper } from '@/components/layout/PageWrapper';
-import { client } from '@/sanity/client';
+import { client, withReviewTokens } from '@/sanity/client';
 import { pageJsonLd, pageFaqs } from '@/lib/json-ld';
 import { pageMetadata, seoImageUrl } from '@/sanity/metadata';
 import { PAGE_QUERY } from '@/sanity/queries';
@@ -23,7 +23,7 @@ export async function generateMetadata({
     return {};
   }
 
-  return pageMetadata(await client.fetch(PAGE_QUERY, { slug }, options));
+  return pageMetadata(await withReviewTokens(await client.fetch(PAGE_QUERY, { slug }, options)));
 }
 
 export default async function SanityPage({ params }: PageProps) {
@@ -33,7 +33,7 @@ export default async function SanityPage({ params }: PageProps) {
     permanentRedirect('/');
   }
 
-  const page = await client.fetch(PAGE_QUERY, { slug }, options);
+  const page = await withReviewTokens(await client.fetch(PAGE_QUERY, { slug }, options));
 
   if (!page) {
     notFound();
