@@ -2,13 +2,23 @@
 
 > Single source of truth for resuming work. Read this FIRST when starting a session.
 > Update this file at the end of every work phase so the next `/clear` resumes in 1 read.
-> Last updated: 2026-12-09
+> Last updated: 2026-12-22
 
 ---
 
 ## ✅ Done
 
 <!-- Move items here from "🚀 Next phase" when finished. Group by area. -->
+
+**SEO/GEO-actielijst punt 1–4 (22-12-2026, branch `feat/seo-geo-actielijst`, nog niet gecommit/gedeployed)**
+- **Redirects** (punt 1): Sanity-type `redirect` (source, statusCode 301/302/307/308/410 standaard 301, destination; `*` aan het eind = alles eronder). Toegepast in `app/src/proxy.ts` (runtime, lijst in geheugen, hooguit 1x/min ververst — geen rebuild). Logica puur in `src/lib/redirects.ts`, test `npm run check:redirects`. `skipTrailingSlashRedirect: true`: de proxy haalt de slash zelf weg (308) ná de redirects, zodat `/object/x/` in één 301 klaar is. Geseed (al in production): `/object/*`→/aanbod (vervangt de 64), `/actueel-aanbod`→/aanbod, `/even-voorstellen`→/over-ons, `/home` en `/kerst/923`→/, `/docs/thumb/909/318/314` en `/wp-content/*` 410. Let op: de actielijst noemde /actueel-aanbod/ en /even-voorstellen/ — dat zijn oude WP-paden, nieuw is /aanbod en /over-ons.
+- **Host** (punt 3): `SITE.baseUrl` = `https://hartenhuis.nl`; proxy stuurt `www.` met 301 naar non-www. robots/sitemap/JSON-LD volgen vanzelf. http→https is een 307 van Traefik/Coolify (niet in de app).
+- **Person + RealEstateAgent** (punt 2): singleton `structuredData` ("Zoekmachinegegevens") in de studio: oprichtingsdatum, openingstijden, geo, hasMap, memberOf, knowsAbout, extra sameAs, en `makelaar` (Person). `personJsonLd` in json-ld.ts; Person op elke pagina met `@id` `https://hartenhuis.nl/over-ons#dorien-hollemans`; kantoor verwijst via founder+employee. **Geen `worksFor` terug** (bug-025). Geseed met de waarden uit de actielijst (09:00–17:30 zoals contactpagina, portret dorien.jpg).
+- **Reviews** (punt 4): oorzaak verschil = Funda telt alleen de laatste 24 maanden (widget: "9,6 … 51 beoordelingen in de laatste 24 maanden"), wij telden alles (59). `REVIEW_STATS_QUERY` + verdeling nu over 730 dagen; cijfer wordt afgekapt zoals Funda (`fundaGrade`, 9,651→9,6), ook in aggregateRating. Overgetypte getallen in Sanity (9,7 / 54 / 56 / 84 / "een 10 op Funda") worden tokens `{{cijfer}}`/`{{aantal}}`, ingevuld door `withReviewTokens` (src/sanity/client.ts) op home, [slug] en werkgebied — ook in meta descriptions.
+- **Na deploy nog doen:** (1) `npm run seed:seo -- tokens` (zet de tokens in 15 velden; vóór de deploy = letterlijk `{{cijfer}}` live), (2) studio deployen, (3) curl-controles uit punt 6 van de actielijst, (4) Search Console: validatie starten bij 404, reviewfragmenten, sitemap opnieuw indienen.
+- Open bij Dorien: LinkedIn/NVM/Funda/Google-profiel-URL's, NVM-registratienummer, coördinaten + Maps-link, definitieve openingstijden — allemaal invulbaar in Zoekmachinegegevens.
+- Open: de 2 ongeldige reviewfragmenten — foutmelding staat in Search Console (niet uitgelezen). Waarschijnlijk nog van vóór bug-025; na deploy validatie starten. Er is geen canonical-tag op pagina's (met de www-301 niet urgent).
+- `check:jsonld` was rood sinds e01719a (Engelse helft blijft nu bewust staan) — test bijgewerkt. `check:tekst` is om dezelfde reden nog rood (niet aangeraakt).
 
 **Partnerlogo's linkbaar (09-12-2026)**
 - `partners.logos[]` kreeg optioneel veld `url` (type url, http/https). `Partners.tsx` maakt van de tegel een `<a target=_blank rel=noopener>` als het gezet is; zonder url blijft het een div. `content[]{...}` in de query spreidt het veld al mee, alleen typegen nodig.

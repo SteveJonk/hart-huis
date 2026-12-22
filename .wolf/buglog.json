@@ -690,6 +690,60 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-12-07T12:00:00Z"
+    },
+    {
+      "id": "bug-037",
+      "timestamp": "2026-12-22T00:00:00Z",
+      "error_message": "Proxy-redirects gaven 500: TypeError: Invalid URL (input '/aanbod'); daarna /verkoop/ → 308 naar zichzelf",
+      "file": "app/src/proxy.ts",
+      "root_cause": "Next 16 accepteert geen relatieve Location in een proxy-response; NextURL.clone() met nieuwe pathname zet de slash terug bij skipTrailingSlashRedirect",
+      "fix": "NextResponse.redirect met absolute URL (SITE.baseUrl live, request origin lokaal); slash-strip als gewone string",
+      "tags": [
+        "proxy",
+        "middleware",
+        "redirect",
+        "trailing-slash",
+        "next16"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-22T00:00:00Z"
+    },
+    {
+      "id": "bug-038",
+      "timestamp": "2026-12-22T00:00:00Z",
+      "error_message": "Review-aantal verschilt per plek: site 56, structured data 58, ChatGPT 9,7 uit 49; Funda zegt 9,6 uit 51",
+      "file": "app/src/sanity/queries.ts",
+      "root_cause": "Wij telden alle geïmporteerde reviews, Funda alleen de laatste 24 maanden; cijfers afgerond i.p.v. afgekapt; en overgetypte getallen in Sanity-velden en meta descriptions (9,7 / 54 / 56 / 84 / 10)",
+      "fix": "24-maandenvenster in REVIEW_STATS_QUERY + verdeling, fundaGrade (afkappen), tokens {{cijfer}}/{{aantal}} via withReviewTokens; seed:seo -- tokens zet ze in de content",
+      "tags": [
+        "reviews",
+        "funda",
+        "seo",
+        "json-ld",
+        "aggregateRating"
+      ],
+      "related_bugs": [
+        "bug-025",
+        "bug-036"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-22T00:00:00Z"
+    },
+    {
+      "id": "bug-039",
+      "timestamp": "2026-12-22T00:00:00Z",
+      "error_message": "check:jsonld rood: plainDescription verwacht zonder Engelse helft",
+      "file": "app/scripts/check-jsonld.ts",
+      "root_cause": "e01719a haalde de Engelse-split bewust weg, test niet bijgewerkt (check:tekst idem, nog rood)",
+      "fix": "Verwachting in check-jsonld bijgewerkt",
+      "tags": [
+        "tests",
+        "aanbiedingstekst"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-22T00:00:00Z"
     }
   ]
 }

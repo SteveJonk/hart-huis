@@ -15,6 +15,9 @@
 - **Blender: skip the Cursor MCP wrapper (`user-blender` / `uvx blender-mcp`). Talk to the addon socket directly.** The addon listens on `127.0.0.1:9876` and answers in ~20ms. Cursor's MCP layer times out even when the socket is healthy. Never call `user-blender` tools first; send JSON `{"type": "<command>", "params": {...}}` over TCP (community protocol, not null-terminated). (2026-09-16)
 
 ## Key Learnings
+- **Funda-reviewcijfers**: Funda rekent gemiddelde en aantal over de laatste 24 maanden en kapt af op één decimaal (51 reviews, gem. 9,651 → "9,6"). Te zien in de widget `funda.nl/beoordelingenwidget/live/10356/1/Verkoop/p1/` ("Het gemiddelde is gebaseerd op N beoordelingen in de laatste 24 maanden"). Onze `REVIEW_STATS_QUERY` doet hetzelfde; de import bewaart oudere reviews gewoon (die blijven zichtbaar in de lijst).
+- **Getallen in redactionele tekst**: gebruik `{{cijfer}}` / `{{aantal}}` — `withReviewTokens` vult ze in het hele pagina-document in (blokken én seo). Nooit een cijfer overtypen in Sanity.
+- **Redirects** staan in Sanity (`redirect`) en worden runtime door `src/proxy.ts` toegepast (cache 60s, geen rebuild nodig). Anders dan schuijt (build-time next.config) omdat Coolify geen deploy-hook had én 410 nodig was.
 
 - **Home fetcht met `revalidate: 30`**: na een seed toont de dev-server de eerste request nog de oude data. Herlaad na ~30s voordat je concludeert dat een blok niet rendert. Een onbekend bloktype rendert op oude code als `null` (default-tak PageBuilder), dus een nieuw blok seeden vóór deploy is veilig. (2026-11-25)
 
@@ -146,6 +149,9 @@
 - **Media-paneel heeft "Ongebruikte afbeeldingen verwijderen".** Vraagt vlak vóór het verwijderen opnieuw `UNUSED_IMAGES_QUERY` op (alleen `sanity.imageAsset`, pdf's blijven), verwijdert in transacties van 50, en valt per groep terug op losse deletes als een transactie geweigerd wordt. (2026-10-05)
 
 ## Do-Not-Repeat
+- **2026-12-22 — Next 16 `proxy.ts`: geen relatieve `Location`.** `new NextResponse(null,{status:301,headers:{Location:'/aanbod'}})` geeft een 500 (`TypeError: Invalid URL`). Gebruik `NextResponse.redirect(absoluteUrl, status)`. En voor het weghalen van een slash géén `request.nextUrl.clone()` + pathname zetten: NextURL zet de slash bij serialiseren terug → redirect naar zichzelf. Bouw een gewone string. Live (achter Traefik) is `request.url` mogelijk http://, dus redirects op `SITE.baseUrl` bouwen.
+- **2026-12-22 — Next's eigen trailing-slash-308 draait vóór proxy/middleware.** Wil je dat `/oud/` in één hop een 301 krijgt, zet `skipTrailingSlashRedirect: true` en doe het strippen zelf in de proxy, ná de redirect-match.
+- **2026-12-22 — Paden uit een externe SEO-lijst eerst live checken.** De actielijst noemde /actueel-aanbod/ en /even-voorstellen/ als doel; die gaven 404 (oude WordPress-paden). Nieuw: /aanbod, /over-ons.
 
 - **2026-12-07 — Een id gehasht uit door de bron getoonde labels is niet stabiel.** Funda hernoemde "Een funda gebruiker" → "Een Fundagebruiker" en elke anonieme review kreeg een nieuw `_id` = dubbel in Sanity. De upsert in `scrape-funda-reviews` valt daarom terug op een natural key (type+adres+datum+cijfer+tekst). Adres+datum+cijfer alleen is níet uniek (Kochstraat 23). Zie bug-036.
 - **2026-11-19 — Draai `seed:nav` niet zomaar op production.** Hij doet `createOrReplace` op `navigation` en `footer`; de live footer heeft redactiewijzigingen (social links, copyright "… — ", legal-label "Privacy") die dan verdwijnen. Een nieuwe pagina in het menu zetten: gerichte `patch().insert()` als `addToMenus()` in `scripts/seed/expat.ts`, idempotent via `count(...[internalLink._ref == $pageId])`.
@@ -215,6 +221,7 @@
 - **2026-10-05 — `pkill -f "next dev"` in dezelfde Bash-aanroep killt je eigen shell** (het patroon staat in de eigen commandoregel; exit 144). Stop de dev-server via zijn PID of in een losse aanroep.
 
 ## Decision Log
+- **2026-12-22 — Redirects runtime i.p.v. build-time.** Steve koos runtime in de proxy op voorwaarde dat het geen Sanity-call per request is (klopt: geheugencache, 1x/min ververst). Soort instelbaar, standaard 301. /object/* als één joker i.p.v. 64 regels. Host: non-www canoniek. Person-gegevens bewerkbaar in Sanity (singleton `structuredData`), niet hardcoded.
 
 - [2026-09-07] **De planner staat buiten de app; de routes blijven de enige plek met logica.** Overwogen: Vercel-cron (bestaand), Sanity Scheduled Functions, Coolify Scheduled Tasks. Gekozen: de planner is inwisselbaar en roept `POST /api/…` aan met `Authorization: Bearer $CRON_SECRET`. `app/cron.mjs` is die aanroeper voor een container zonder curl. Zo verhuist het project van Vercel naar Coolify zonder dat er één regel importlogica verandert; zie `docs/geplande-taken.md`.
 - [2026-09-07] **Sanity Scheduled Functions: nog niet gebruiken.** `defineScheduledFunction` bestaat in `@sanity/blueprints` (v0.24.0, `type: 'sanity.function.cron'`), maar de typedefinitie zegt letterlijk *"@alpha … This feature is not available publicly yet"*, en het vereist een blueprint op organisatieniveau. Een functie die niets doet dan onze route aanroepen zou prima passen — zodra het GA is. Niet opnieuw uitzoeken vóór die tijd.

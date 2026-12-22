@@ -5,6 +5,7 @@ import {ClockIcon} from '@sanity/icons/Clock'
 import {ImagesIcon} from '@sanity/icons/Images'
 import {MenuIcon} from '@sanity/icons/Menu'
 import {RefreshIcon} from '@sanity/icons/Refresh'
+import {SearchIcon} from '@sanity/icons/Search'
 import {WrenchIcon} from '@sanity/icons/Wrench'
 import type {StructureResolver} from 'sanity/structure'
 import {FundaReviews} from './tools/FundaReviewsTool'
@@ -13,7 +14,7 @@ import {MediaBeheer} from './tools/MediaTool'
 import {RealworksObjecten} from './tools/RealworksTool'
 import {TestMail} from './tools/TestMailTool'
 
-const SINGLETONS = ['navigation', 'footer', 'formGeneralSettings', 'objectSettings']
+const SINGLETONS = ['navigation', 'footer', 'formGeneralSettings', 'objectSettings', 'structuredData']
 // Geen documenttype in de gewone lijst: `cronLog` wordt alleen door de routes
 // zelf geschreven en heeft zijn eigen leespaneel — zie de "Logs"-ingang hieronder.
 const VERBORGEN_TYPES = ['cronLog']
@@ -32,6 +33,16 @@ export const structure: StructureResolver = (S) =>
         .id('footer')
         .icon(BlockElementIcon)
         .child(S.document().schemaType('footer').documentId('footer').title('Footer')),
+      S.listItem()
+        .title('Zoekmachinegegevens')
+        .id('structuredData')
+        .icon(SearchIcon)
+        .child(
+          S.document()
+            .schemaType('structuredData')
+            .documentId('structuredData')
+            .title('Zoekmachinegegevens'),
+        ),
       S.divider(),
       S.documentTypeListItem('page').title('Pages'),
       S.documentTypeListItem('werkgebied').title('Werkgebied'),
@@ -50,6 +61,7 @@ export const structure: StructureResolver = (S) =>
       S.divider(),
       S.documentTypeListItem('faq').title('FAQs'),
       S.documentTypeListItem('review').title('Reviews'),
+      S.documentTypeListItem('redirect').title('Doorverwijzingen'),
       S.divider(),
       // Geen documenttype maar een eigen paneel: Sanity's assetbrowser opent
       // alleen vanuit een veld op een document, dus zonder dit is de
@@ -111,7 +123,7 @@ export const structure: StructureResolver = (S) =>
       ...S.documentTypeListItems().filter(
         (item) =>
           item.getId() &&
-          !['page', 'werkgebied', 'klantverhaal', 'woning', 'faq', 'review', 'form', ...SINGLETONS, ...VERBORGEN_TYPES].includes(
+          !['page', 'werkgebied', 'klantverhaal', 'woning', 'faq', 'review', 'redirect', 'form', ...SINGLETONS, ...VERBORGEN_TYPES].includes(
             item.getId()!,
           ),
       ),

@@ -642,3 +642,14 @@
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
 | 14:31 | optional url on partner logos, rendered as link | partnersType.ts, Partners.tsx, PageBuilder.tsx, sanity.types.ts | tsc+lint ok | ~3k |
+
+## Session: 2026-12-22 08:56
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-22 08:59
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 22:00 | SEO/GEO punt 1-4: redirect-type + proxy, non-www, Person/structuredData, reviews 24-mnd + tokens | proxy.ts, redirects.ts, json-ld.ts, queries.ts, reviews.ts, seed-seo.ts, studio types | checks groen (behalve check:tekst, pre-existing), build ok; seed redirects+structuredData in prod | ~ |

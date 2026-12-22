@@ -1,5 +1,7 @@
 {
-  "last_scanned": "2026-11-25T14:01:54.826Z",
-  "git_head": "8eebadc760689f57879f6abfeb4f47ee04f95346",
-  "file_count": 344
+  "last_scanned": "2026-12-22T08:15:14.981Z",
+  "git_head": "4f8aa1bba3352b2d176f2fa6a6f70ff19808941f",
+  "file_count": 305,
+  "generation": "0d1983c6914d75d772ef08ab7310767f3f45af381a0e6393d929b374ea4dc6bc",
+  "complete": true
 }

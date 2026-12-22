@@ -14,6 +14,8 @@ export const seoType = defineType({
     defineField({
       name: 'description',
       title: 'Meta Description',
+      description:
+        'Noem je het Funda-cijfer of het aantal beoordelingen, typ dan {{cijfer}} en {{aantal}}: die worden het actuele getal. Werkt in alle tekst op de pagina.',
       type: 'text',
       rows: 3,
       validation: (rule) => rule.max(160).warning('May be truncated in search results'),

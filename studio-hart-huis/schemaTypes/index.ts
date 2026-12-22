@@ -57,6 +57,8 @@ import {pageBuilderType} from './pageBuilderType'
 import {pageType} from './pageType'
 import {werkgebiedType} from './werkgebiedType'
 import {klantverhaalType} from './klantverhaalType'
+import {redirectType} from './redirectType'
+import {structuredDataType} from './structuredDataType'
 import {reviewType} from './reviewType'
 import {woningType} from './woningType'
 
@@ -74,6 +76,8 @@ export const schemaTypes = [
   formType,
   objectSettingsType,
   cronLogType,
+  redirectType,
+  structuredDataType,
   // Shared objects
   seoType,
   linkType,
