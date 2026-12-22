@@ -1,15 +1,16 @@
 export const SITE = {
   name: 'Hart & Huis Makelaardij',
   /** Zonder slash aan het eind — sitemap, robots en absolute links plakken er zelf een pad achter. */
-  baseUrl: 'https://www.hartenhuis.nl',
+  baseUrl: 'https://hartenhuis.nl',
   phone: '023 - 822 39 52',
   phoneHref: 'tel:0238223952',
   email: 'info@hartenhuis.nl',
   emailHref: 'mailto:info@hartenhuis.nl',
   address: ['Vergierdeweg 288', '2026 ZK Haarlem'],
   whatsappHref: '#',
-  fundaScore: '10',
-  reviewCount: 84,
+  /** Alleen terugval als Sanity geen reviews levert; het echte cijfer komt uit REVIEW_STATS_QUERY. */
+  fundaScore: '9,6',
+  reviewCount: 51,
 } as const;
 
 export type NavLink = { href: string; label: string };

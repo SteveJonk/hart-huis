@@ -131,10 +131,18 @@ export function formatReviewDate(date: string | null | undefined): string | unde
   });
 }
 
+/**
+ * Funda kapt het gemiddelde af op één decimaal (9,651 → 9,6), niet afronden:
+ * zo staat bij ons hetzelfde cijfer als op Funda. De epsilon vangt 9,7 * 10 = 96,999….
+ */
+export function fundaGrade(grade: number): number {
+  return Math.floor(grade * 10 + 1e-9) / 10;
+}
+
 /** "9,6" — null zolang geen enkele review een cijfer heeft. */
 export function formatGrade(grade: number | null | undefined): string | undefined {
   if (typeof grade !== 'number' || Number.isNaN(grade)) return undefined;
-  return grade.toLocaleString('nl-NL', {
+  return fundaGrade(grade).toLocaleString('nl-NL', {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
@@ -143,6 +151,26 @@ export function formatGrade(grade: number | null | undefined): string | undefine
 /** Afgeleid cijfer wint; valt terug op wat de redactie in Sanity invulde. */
 export function reviewScore(stats: ReviewStats, fallback?: string): string | undefined {
   return formatGrade(stats.gemiddeldCijfer) ?? fallback;
+}
+
+/**
+ * `{{cijfer}}` en `{{aantal}}` in redactionele tekst (ook meta descriptions)
+ * worden het actuele Funda-cijfer en -aantal, zodat geen enkele pagina een
+ * overgetypt getal hoeft te dragen dat later gaat afwijken. Loopt de hele
+ * waarde door; objecten en arrays worden gekopieerd, niet aangepast.
+ */
+export function fillReviewTokens<T>(value: T, stats: ReviewStats | null | undefined): T {
+  const cijfer = formatGrade(stats?.gemiddeldCijfer) ?? '';
+  const aantal = stats?.totaalReviews ? String(stats.totaalReviews) : '';
+  const fill = (v: unknown): unknown => {
+    if (typeof v === 'string') {
+      return v.includes('{{') ? v.replace(/\{\{\s*cijfer\s*\}\}/g, cijfer).replace(/\{\{\s*aantal\s*\}\}/g, aantal) : v;
+    }
+    if (Array.isArray(v)) return v.map(fill);
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)]));
+    return v;
+  };
+  return fill(value) as T;
 }
 
 /** Idem voor "84 keer beoordeeld". 0 reviews telt als "niets afgeleid". */

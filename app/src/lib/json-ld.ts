@@ -19,6 +19,7 @@
  * `"telephone": null` oplevert.
  */
 import { parseAanbiedingstekst } from '@/lib/aanbiedingstekst';
+import { fundaGrade } from '@/lib/reviews';
 import { REGIONS, SITE } from '@/lib/site';
 
 export type JsonLdNode = Record<string, unknown>;
@@ -30,7 +31,7 @@ export const WEBSITE_ID = `${SITE.baseUrl}/#website`;
 const ORGANIZATION_REF = { '@id': ORGANIZATION_ID };
 const WEBSITE_REF = { '@id': WEBSITE_ID };
 
-/** `/verkoop` → `https://www.hartenhuis.nl/verkoop`; `/` en `''` → de basis-URL. */
+/** `/verkoop` → `https://hartenhuis.nl/verkoop`; `/` en `''` → de basis-URL. */
 export function absoluteUrl(path = '/'): string {
   if (/^https?:\/\//.test(path)) return path;
   const suffix = path === '/' || path === '' ? '' : `/${path.replace(/^\//, '')}`;
@@ -112,7 +113,7 @@ export function aggregateRating(stats: ReviewStats | null | undefined): JsonLdNo
 
   return {
     '@type': 'AggregateRating',
-    ratingValue: Math.round(value * 10) / 10,
+    ratingValue: fundaGrade(value),
     reviewCount: count,
     bestRating: 10,
     worstRating: 1,
@@ -128,13 +129,101 @@ export type OrganizationInput = {
   logoUrl?: string | null;
   sameAs?: readonly (string | null | undefined)[] | null;
   stats?: ReviewStats | null;
+  /** Het `structuredData`-document uit Sanity. */
+  extra?: StructuredDataInput | null;
 };
+
+type OrgRef = { name?: string | null; url?: string | null };
+
+export type PersonInput = {
+  name?: string | null;
+  jobTitle?: string | null;
+  description?: string | null;
+  page?: string | null;
+  image?: string | null;
+  email?: string | null;
+  telephone?: string | null;
+  knowsAbout?: readonly string[] | null;
+  sameAs?: readonly string[] | null;
+  credentials?: readonly {
+    name?: string | null;
+    identifier?: string | null;
+    issuer?: string | null;
+    issuerUrl?: string | null;
+  }[] | null;
+  memberOf?: readonly OrgRef[] | null;
+};
+
+export type StructuredDataInput = {
+  foundingDate?: string | null;
+  openingHours?: readonly { days?: readonly string[] | null; opens?: string | null; closes?: string | null }[] | null;
+  geo?: { latitude?: number | null; longitude?: number | null } | null;
+  hasMap?: string | null;
+  memberOf?: readonly OrgRef[] | null;
+  knowsAbout?: readonly string[] | null;
+  sameAs?: readonly string[] | null;
+  makelaar?: PersonInput | null;
+};
+
+const organizations = (list: readonly OrgRef[] | null | undefined) =>
+  (list ?? []).map((org) => ({ '@type': 'Organization', name: org.name, url: org.url }));
+
+/** `Dorien Hollemans` op `/over-ons` → `https://hartenhuis.nl/over-ons#dorien-hollemans`. */
+export function personId(person: Pick<PersonInput, 'name' | 'page'> | null | undefined): string | undefined {
+  if (!person?.name) return undefined;
+  const anchor = person.name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  return `${absoluteUrl(person.page ?? '/over-ons')}#${anchor}`;
+}
+
+/**
+ * De makelaar. Bewust géén `worksFor` terug naar het kantoor: het kantoor wijst
+ * al naar haar (`founder`/`employee`), en een verwijzing terug zou de
+ * `aggregateRating` van het kantoor langs een tweede pad bereikbaar maken
+ * (bug-025, "meerdere samengestelde beoordelingen").
+ */
+export function personJsonLd(person: PersonInput | null | undefined, org: OrganizationInput = {}): JsonLdNode | undefined {
+  const id = personId(person);
+  if (!person || !id) return undefined;
+  const [givenName, ...rest] = person.name!.trim().split(/\s+/);
+
+  return {
+    '@type': 'Person',
+    '@id': id,
+    name: person.name,
+    givenName,
+    familyName: rest.join(' '),
+    jobTitle: person.jobTitle,
+    description: person.description,
+    url: absoluteUrl(person.page ?? '/over-ons'),
+    image: person.image,
+    email: person.email ?? org.email ?? SITE.email,
+    telephone: person.telephone ?? org.phone ?? SITE.phone,
+    knowsAbout: person.knowsAbout,
+    hasCredential: (person.credentials ?? []).map((c) => ({
+      '@type': 'EducationalOccupationalCredential',
+      name: c.name,
+      credentialCategory: 'certification',
+      identifier: c.identifier,
+      recognizedBy: c.issuer ? { '@type': 'Organization', name: c.issuer, url: c.issuerUrl } : undefined,
+    })),
+    memberOf: organizations(person.memberOf),
+    sameAs: person.sameAs,
+  };
+}
 
 /**
  * `RealEstateAgent` is een `LocalBusiness`, dus openingstijden, adres en
  * telefoon horen hier thuis en niet op elke pagina opnieuw.
  */
 export function organizationJsonLd(input: OrganizationInput = {}): JsonLdNode {
+  const extra = input.extra;
+  const id = personId(extra?.makelaar);
+  const makelaar = id ? { '@id': id } : undefined;
   return {
     '@type': 'RealEstateAgent',
     '@id': ORGANIZATION_ID,
@@ -147,8 +236,24 @@ export function organizationJsonLd(input: OrganizationInput = {}): JsonLdNode {
     logo: input.logoUrl ? { '@type': 'ImageObject', url: input.logoUrl } : undefined,
     image: input.logoUrl ?? undefined,
     areaServed: REGIONS.map((name) => ({ '@type': 'City', name })),
-    sameAs: input.sameAs,
+    sameAs: [...(input.sameAs ?? []), ...(extra?.sameAs ?? [])],
     aggregateRating: aggregateRating(input.stats),
+    founder: makelaar,
+    employee: makelaar,
+    foundingDate: extra?.foundingDate,
+    geo:
+      typeof extra?.geo?.latitude === 'number' && typeof extra.geo.longitude === 'number'
+        ? { '@type': 'GeoCoordinates', latitude: extra.geo.latitude, longitude: extra.geo.longitude }
+        : undefined,
+    hasMap: extra?.hasMap,
+    openingHoursSpecification: (extra?.openingHours ?? []).map((o) => ({
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: o.days,
+      opens: o.opens,
+      closes: o.closes,
+    })),
+    memberOf: organizations(extra?.memberOf),
+    knowsAbout: extra?.knowsAbout,
   };
 }
 
@@ -163,9 +268,13 @@ export function websiteJsonLd(): JsonLdNode {
   };
 }
 
-/** De twee knopen die op élke pagina staan. */
+/** De knopen die op élke pagina staan: kantoor, site en (als ingevuld) de makelaar. */
 export function siteJsonLd(input: OrganizationInput = {}): JsonLdNode | null {
-  return jsonLdGraph([organizationJsonLd(input), websiteJsonLd()]);
+  return jsonLdGraph([
+    organizationJsonLd(input),
+    websiteJsonLd(),
+    personJsonLd(input.extra?.makelaar, input),
+  ]);
 }
 
 // ---------------------------------------------------------------------------

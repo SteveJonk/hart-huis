@@ -10,6 +10,7 @@ import {
   FOOTER_QUERY,
   NAVIGATION_QUERY,
   REVIEW_STATS_QUERY,
+  STRUCTURED_DATA_QUERY,
 } from '@/sanity/queries';
 
 const options = { next: { revalidate: 30 } };
@@ -29,10 +30,11 @@ export async function PageWrapper({
   minimal = false,
   children,
 }: PageWrapperProps) {
-  const [navigation, footer, stats] = await Promise.all([
+  const [navigation, footer, stats, extra] = await Promise.all([
     client.fetch(NAVIGATION_QUERY, {}, options),
     client.fetch(FOOTER_QUERY, {}, options),
     client.fetch(REVIEW_STATS_QUERY, {}, options),
+    client.fetch(STRUCTURED_DATA_QUERY, {}, options),
   ]);
 
   const navLeft = asNavLinks(navigation?.navLeft);
@@ -58,6 +60,7 @@ export async function PageWrapper({
     logoUrl: navigation?.logo?.url ?? footer?.logo?.url,
     sameAs: (footer?.socialLinks ?? []).map((link) => link.url),
     stats,
+    extra,
   });
 
   return (
