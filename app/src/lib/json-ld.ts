@@ -27,6 +27,13 @@ export type JsonLdNode = Record<string, unknown>;
 /** Verwijzingen tussen de knopen — niet het document zelf, alleen de sleutel. */
 export const ORGANIZATION_ID = `${SITE.baseUrl}/#organisatie`;
 export const WEBSITE_ID = `${SITE.baseUrl}/#website`;
+/**
+ * De rating krijgt een eigen `@id`. Google rendert de pagina soms met de
+ * JSON-LD dubbel in de DOM; knopen mét `@id` voegt hij dan samen, een knoop
+ * zonder `@id` telt hij twee keer → "Review heeft meerdere samengestelde
+ * beoordelingen". Getest in de Rich Results Test (bug-040).
+ */
+export const RATING_ID = `${SITE.baseUrl}/#beoordeling`;
 
 const ORGANIZATION_REF = { '@id': ORGANIZATION_ID };
 const WEBSITE_REF = { '@id': WEBSITE_ID };
@@ -113,6 +120,7 @@ export function aggregateRating(stats: ReviewStats | null | undefined): JsonLdNo
 
   return {
     '@type': 'AggregateRating',
+    '@id': RATING_ID,
     ratingValue: fundaGrade(value),
     reviewCount: count,
     bestRating: 10,
