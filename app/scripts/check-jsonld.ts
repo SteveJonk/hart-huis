@@ -87,6 +87,8 @@ assert.equal(aggregateRating({totaalReviews: 12, gemiddeldCijfer: null}), undefi
 assert.equal(aggregateRating({totaalReviews: 0, gemiddeldCijfer: 9}), undefined, 'geen reviews, geen rating')
 assert.deepEqual(aggregateRating({totaalReviews: 84, gemiddeldCijfer: 9.6666}), {
   '@type': 'AggregateRating',
+  // Eigen @id: Google rendert de JSON-LD soms dubbel; zonder @id telt de rating dan twee keer (bug-040).
+  '@id': 'https://hartenhuis.nl/#beoordeling',
   ratingValue: 9.6, // afgekapt zoals Funda
   reviewCount: 84,
   bestRating: 10,
@@ -395,6 +397,7 @@ async function checkStatsQuery() {
 
   assert.deepEqual(aggregateRating(stats), {
     '@type': 'AggregateRating',
+    '@id': 'https://hartenhuis.nl/#beoordeling',
     ratingValue: 9.7, // (9,5 + 10) / 2 = 9,75, afgekapt
     reviewCount: 3,
     bestRating: 10,

@@ -744,6 +744,27 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-12-22T00:00:00Z"
+    },
+    {
+      "id": "bug-040",
+      "timestamp": "2026-12-28T00:00:00Z",
+      "error_message": "Search Console / Rich Results Test: 'Review has multiple aggregate ratings' op https://hartenhuis.nl/ (2 items 'Hart & Huis Makelaardij'), terwijl de server-HTML maar één aggregateRating heeft",
+      "file": "app/src/lib/json-ld.ts",
+      "root_cause": "Google's renderer (smartphone) zet de JSON-LD-scripts dubbel in de DOM (4 blokken i.p.v. 2; 'View tested page'). Knopen met @id voegt Google samen, maar het aggregateRating-object had geen @id en telde dus twee keer. Niet te zien in een gewone browser; de JSON-LD als code getest is wel geldig.",
+      "fix": "aggregateRating krijgt '@id': https://hartenhuis.nl/#beoordeling. In de Rich Results Test (code-modus): JSON-LD dubbel → 2 invalid; dubbel mét rating-@id → 1 valid.",
+      "tags": [
+        "json-ld",
+        "aggregateRating",
+        "google",
+        "rich-results",
+        "review-snippet"
+      ],
+      "related_bugs": [
+        "bug-025",
+        "bug-038"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-28T00:00:00Z"
     }
   ]
 }

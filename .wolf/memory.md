@@ -653,3 +653,4 @@
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
 | 22:00 | SEO/GEO punt 1-4: redirect-type + proxy, non-www, Person/structuredData, reviews 24-mnd + tokens | proxy.ts, redirects.ts, json-ld.ts, queries.ts, reviews.ts, seed-seo.ts, studio types | checks groen (behalve check:tekst, pre-existing), build ok; seed redirects+structuredData in prod | ~ |
+| 09:56 | Rich Results 'multiple aggregate ratings' gediagnosticeerd (Google rendert JSON-LD dubbel) + rating @id | json-ld.ts, check-jsonld.ts | branch fix/review-rating-id, checks groen, niet gecommit | ~ |
